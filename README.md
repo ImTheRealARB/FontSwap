@@ -14,6 +14,16 @@
 
 </div>
 
+
+<table>
+  <tr><th>Before</th><th>After (JetBrains Mono)</th></tr>
+  <tr>
+    <td><img src="docs/screenshots/fontswap-before.png" alt="A Wikipedia article in its default font"></td>
+    <td><img src="docs/screenshots/fontswap-after.png" alt="The same article with every element in JetBrains Mono"></td>
+  </tr>
+</table>
+<p align="center"><sub>Page: Wikipedia, "Typeface", CC BY-SA 4.0.</sub></p>
+
 ## Why
 
 Every site picks its own font, and most of them pick badly for long reading. Changing it by hand means a custom stylesheet per site. Brave also blocks pages from seeing most installed fonts, so a font you installed often will not show up. FontSwap applies one font everywhere, and ships the font files inside the extension so it works in Brave too.
