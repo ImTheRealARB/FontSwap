@@ -1,0 +1,28 @@
+# Build output, caches, logs
+node_modules/
+dist/
+target/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+
+# Environment files (none are needed today)
+.env
+.env.*
+!.env.example
+
+# Backups and packaged builds
+backup/
+*_backup*
+*.zip
+*.crx
+*.pem
+
+# Microsoft Aptos is proprietary (Microsoft EULA) and cannot be redistributed.
+# The files stay on the author's disk; a fresh clone does not include them.
+fontswap/fonts/Aptos*.ttf
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,57 @@
+// background.js is the extension's service worker: a script with no page
+// that wakes up for events. It handles:
+//   - Alt+Shift+F             -> toggle on/off
+//   - keeping the toolbar icon and tooltip in sync with the settings
+//   - re-injecting content.js into open tabs after an install or update
+// Clicking the icon opens popup.html (set as "default_popup" in manifest.json),
+// which is where fonts, weights and styles are picked.
+// Changing storage is all it takes: content.js in every tab listens for it.
+
+// Load the shared catalog (DEFAULTS, FONTS, ...). importScripts is how a
+// classic service worker pulls in another script file.
+importScripts("fonts.js");
+
+async function toggle() {
+  const { enabled } = await chrome.storage.local.get(DEFAULTS);
+  await chrome.storage.local.set({ enabled: !enabled });
+}
+
+// Swap the toolbar icon and tooltip to match the current state.
+async function syncIcon() {
+  const { enabled, font } = await chrome.storage.local.get(DEFAULTS);
+  const state = enabled ? "on" : "off";
+  await chrome.action.setIcon({
+    path: { 16: `icons/${state}-16.png`, 32: `icons/${state}-32.png` }
+  });
+  await chrome.action.setTitle({ title: enabled ? `FontSwap: ${font}` : "FontSwap: off" });
+}
+
+chrome.commands.onCommand.addListener((command) => {
+  if (command === "toggle-font") toggle();
+});
+
+// Any settings change (from the popup or the shortcut) refreshes the icon.
+chrome.storage.onChanged.addListener(syncIcon);
+
+// Reloading or updating the extension cuts off the content.js copies already
+// running in open tabs: they stop hearing storage changes, so toggling did
+// nothing there until the tab was refreshed. Re-inject a fresh copy into
+// every open tab so they keep working without a refresh.
+async function reinjectIntoOpenTabs() {
+  const tabs = await chrome.tabs.query({});
+  for (const tab of tabs) {
+    chrome.scripting
+      .executeScript({ target: { tabId: tab.id, allFrames: true }, files: ["fonts.js", "content.js"] })
+      // Browser pages (brave://, chrome://, the Web Store) refuse scripts by
+      // design; FontSwap never ran there, so there's nothing to fix.
+      .catch(() => {});
+  }
+}
+
+// Set things up when the extension is installed/updated and when the browser starts,
+// because the icon resets to the manifest default on restart.
+chrome.runtime.onInstalled.addListener(() => {
+  syncIcon();
+  reinjectIntoOpenTabs();
+});
+chrome.runtime.onStartup.addListener(syncIcon);
