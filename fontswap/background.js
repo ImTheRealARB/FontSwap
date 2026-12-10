@@ -8,8 +8,11 @@
 // Changing storage is all it takes: content.js in every tab listens for it.
 
 // Load the shared catalog (DEFAULTS, FONTS, ...). importScripts is how a
-// classic service worker pulls in another script file.
-importScripts("fonts.js");
+// classic service worker pulls in another script file. Firefox has no service
+// workers for extensions: it runs this file as a background page instead, and
+// manifest.json's "scripts" list loads fonts.js before it, so importScripts
+// does not exist there and is not needed.
+if (typeof importScripts === "function") importScripts("fonts.js");
 
 async function toggle() {
   const { enabled } = await chrome.storage.local.get(DEFAULTS);
