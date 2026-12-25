@@ -120,6 +120,22 @@ function fontFaces(name) {
   return { family, fallback, css };
 }
 
+// The font code gets when the chosen one is not monospaced.
+const CODE_FONT = "JetBrains Mono";
+
+// Monospaced means every letter is equally wide, which is what lines code up in
+// columns. We know it for the fonts in our list. For a font you added we measure
+// a narrow and a wide letter. If the browser hides that font, this measures the
+// sans-serif stand-in, which is also what the page would show, so the answer is
+// still right.
+function isMonospaced(name) {
+  const f = findFont(name);
+  if (f) return f.fallback === "monospace";
+  const pen = document.createElement("canvas").getContext("2d");
+  pen.font = `100px ${cssString(name)}, sans-serif`;
+  return Math.abs(pen.measureText("i").width - pen.measureText("M").width) < 1;
+}
+
 // ---------------------------------------------------------------------------
 // "Bold word starts": which words, and how much of each.
 // ---------------------------------------------------------------------------

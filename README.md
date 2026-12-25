@@ -26,7 +26,7 @@
 
 <p align="center"><img src="docs/screenshots/fontswap-popup.png" alt="The FontSwap popup in the dark and light themes" width="712"></p>
 
-FontSwap overrides the font on every page and iframe from the first paint, with no flash of the old font. JetBrains Mono, Inter, DM Sans and Geist Serif are bundled (so they work even where the browser hides installed fonts, as Brave does), or add any font on your system by name. It keeps headings bold, leaves icon fonts and formulas alone, and makes no network requests.
+FontSwap overrides the font on every page and iframe from the first paint, with no flash of the old font. JetBrains Mono, Inter, DM Sans and Geist Serif are bundled (so they work even where the browser hides installed fonts, as Brave does), or add any font on your system by name. It keeps headings bold, leaves icon fonts and formulas alone, keeps code in a monospaced font, and makes no network requests.
 
 ## Installation
 

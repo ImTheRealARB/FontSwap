@@ -42,6 +42,17 @@ const SEALED = ["svg", "math", ".katex", ".MathJax", "mjx-container"];
 // everything from the text around them anyway.
 const SKIP = `:not(fontswap-w, fontswap-b):not(${ICON_SKIP.join(", ")}, ${SEALED.join(", ")}):not(:is(${SEALED.join(", ")}) *)`;
 
+// Where code is shown. Most sites use the HTML tags for it. GitHub's file pages
+// and the common editors inside web pages (CodeMirror, Monaco, Ace) use plain
+// <div>s, so those are found by their names. GitHub puts an invisible text box
+// over the code for the cursor (#read-only-cursor-text-area): it needs the same
+// font, or selecting text would land on the wrong letters.
+const CODE = [
+  "code", "pre", "kbd", "samp", "tt",
+  ".react-code-text", ".blob-code", ".text-mono", "#read-only-cursor-text-area",
+  ".CodeMirror", ".cm-editor", ".monaco-editor", ".ace_editor"
+].join(", ");
+
 // Build the CSS. `!important` beats the site's own font rules.
 function buildCss({ font, weight, italic, ligatures }) {
   // Each optional rule is only added when the setting asks for it, so the
@@ -55,6 +66,15 @@ function buildCss({ font, weight, italic, ligatures }) {
   if (!ligatures) rules.push("font-variant-ligatures: none !important;");
 
   let css = `${faces.css} *${SKIP} { ${rules.join(" ")} }`;
+
+  // Code only lines up in a monospaced font, so with any other font chosen it
+  // gets our own. "Code *" is there because the rule above also sets the font
+  // directly on the coloured <span>s inside. This rule wins over it by being
+  // more specific.
+  if (!isMonospaced(font)) {
+    const code = fontFaces(CODE_FONT);
+    css += ` ${code.css} :is(${CODE}, :is(${CODE}) *)${SKIP} { font-family: ${code.family}, ${code.fallback} !important; }`;
+  }
 
   // A forced weight would flatten bold text, so headings and <b>/<strong> stay
   // Bold (700) to keep the page's emphasis readable. "Strong *" covers what is
