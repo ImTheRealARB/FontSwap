@@ -24,7 +24,9 @@
 </table>
 <p align="center"><sub>Page: Wikipedia, "Typeface", CC BY-SA 4.0.</sub></p>
 
-FontSwap overrides the font on every page and iframe from the first paint, with no flash of the old font. JetBrains Mono, Inter, DM Sans and Geist Serif are bundled (so they work even where the browser hides installed fonts, as Brave does), or type the name of any font on your system. It keeps headings bold, skips icon fonts, and makes no network requests.
+<p align="center"><img src="docs/screenshots/fontswap-popup.png" alt="The FontSwap popup in the dark and light themes" width="712"></p>
+
+FontSwap overrides the font on every page and iframe from the first paint, with no flash of the old font. JetBrains Mono, Inter, DM Sans and Geist Serif are bundled (so they work even where the browser hides installed fonts, as Brave does), or add any font on your system by name. It keeps headings bold, leaves icon fonts and formulas alone, and makes no network requests.
 
 ## Installation
 
@@ -45,7 +47,7 @@ FontSwap is not in the browser stores yet. Get the code with `git clone https://
 
 ## Usage
 
-Click the toolbar icon to pick a font, a weight (or keep each site's own), italics, ligatures and Bold starts, a reading aid that bolds the first letters of each word. Changes apply to every open tab instantly. `Alt+Shift+F` toggles FontSwap on and off; the icon changes colour to show the state.
+Click the toolbar icon to pick a font, a weight (or keep each site's own), italics, ligatures and Bold starts, a reading aid that bolds the first letters of each word. The sample at the top is the title of the page you are on. Changes apply to every open tab instantly. The switch at the bottom turns FontSwap off for one site only. `Alt+Shift+F` toggles it everywhere (click the shortcut in the popup to change it); the icon turns grey where FontSwap is off.
 
 Browsers never let extensions run on their own pages (`chrome://`, `about:`, the extension stores), so FontSwap does nothing there.
 
@@ -54,8 +56,9 @@ Browsers never let extensions run on their own pages (`chrome://`, `about:`, the
 
 - Bold starts rewrites page text, so apps that keep references to their text (React chat apps, dashboards) can glitch while it is on.
 - Geist Serif ships Regular only; the browser synthesises its bold and italic.
+- Bold starts works on Latin, Greek and Cyrillic text. Words in other scripts are left whole, because cutting them would break their spelling.
 - Consolas and Segoe UI come with Windows. Elsewhere they fall back to a generic font.
-- Aptos is listed but not bundled, because its licence forbids redistribution. If you hold a licence, copy its `.ttf` files into `fontswap/fonts/` under the names in `fonts.js`.
+- Aptos is not bundled, because its licence forbids redistribution. If you hold a licence, copy its `.ttf` files into `fontswap/fonts/` under the names in `fonts.js`, and it appears in the list.
 
 </details>
 

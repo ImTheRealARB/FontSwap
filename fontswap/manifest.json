@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "FontSwap",
-  "version": "1.6.0",
+  "version": "2.0.0",
   "description": "Force one font on every webpage. Click the icon to pick a font, Alt+Shift+F to toggle.",
   "permissions": [
     "storage",
-    "scripting"
+    "scripting",
+    "fontSettings"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -30,13 +31,20 @@
   },
   "background": {
     "service_worker": "background.js",
-    "scripts": ["fonts.js", "background.js"]
+    "scripts": [
+      "fonts.js",
+      "background.js"
+    ]
   },
   "browser_specific_settings": {
     "gecko": {
       "id": "fontswap@imtherealarb.github.io",
       "strict_min_version": "128.0",
-      "data_collection_permissions": { "required": ["none"] }
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
   "commands": {
@@ -57,7 +65,8 @@
         "content.js"
       ],
       "run_at": "document_start",
-      "all_frames": true
+      "all_frames": true,
+      "match_origin_as_fallback": true
     }
   ],
   "web_accessible_resources": [

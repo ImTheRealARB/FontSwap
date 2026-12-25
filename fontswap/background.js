@@ -20,21 +20,30 @@ async function toggle() {
 }
 
 // Swap the toolbar icon and tooltip to match the current state.
-async function syncIcon() {
+// With a tabId they change for that tab only, without one for every tab.
+async function syncIcon({ tabId, paused = false } = {}) {
   const { enabled, font } = await chrome.storage.local.get(DEFAULTS);
-  const state = enabled ? "on" : "off";
+  const on = enabled && !paused;
+  const state = on ? "on" : "off";
   await chrome.action.setIcon({
-    path: { 16: `icons/${state}-16.png`, 32: `icons/${state}-32.png` }
+    tabId, path: { 16: `icons/${state}-16.png`, 32: `icons/${state}-32.png` }
   });
-  await chrome.action.setTitle({ title: enabled ? `FontSwap: ${font}` : "FontSwap: off" });
+  const title = on ? `FontSwap: ${font}` : paused ? "FontSwap: off on this site" : "FontSwap: off";
+  await chrome.action.setTitle({ tabId, title });
 }
+
+// content.js says when its site is one you switched off (or on again). The
+// browser forgets a tab's own icon when the tab goes to another page.
+chrome.runtime.onMessage.addListener(({ paused }, sender) => {
+  syncIcon({ tabId: sender.tab.id, paused });
+});
 
 chrome.commands.onCommand.addListener((command) => {
   if (command === "toggle-font") toggle();
 });
 
 // Any settings change (from the popup or the shortcut) refreshes the icon.
-chrome.storage.onChanged.addListener(syncIcon);
+chrome.storage.onChanged.addListener(() => syncIcon());
 
 // Reloading or updating the extension cuts off the content.js copies already
 // running in open tabs: they stop hearing storage changes, so toggling did
@@ -53,8 +62,10 @@ async function reinjectIntoOpenTabs() {
 
 // Set things up when the extension is installed/updated and when the browser starts,
 // because the icon resets to the manifest default on restart.
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(({ reason }) => {
   syncIcon();
-  reinjectIntoOpenTabs();
+  // This also fires when the browser itself was updated. Tabs are fresh then,
+  // so there is nothing to repair.
+  if (reason === "install" || reason === "update") reinjectIntoOpenTabs();
 });
-chrome.runtime.onStartup.addListener(syncIcon);
+chrome.runtime.onStartup.addListener(() => syncIcon());
